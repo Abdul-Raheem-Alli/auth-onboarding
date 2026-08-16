@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cold Case Content OS — Sign in</title>
+<style>
+  :root{
+    --ink:#e8e4da;
+    --ink-dim:#948d7c;
+    --paper:#15130f;
+    --paper-raised:#1c1a15;
+    --rule:#332f26;
+    --evidence:#b5471b;
+    --evidence-dim:#7a3216;
+    --ok:#7a9b6e;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .card{
+    width:100%;
+    max-width:440px;
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    padding:40px 36px 32px;
+    position:relative;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:10px; left:10px; right:10px; bottom:10px;
+    border:1px solid rgba(181,71,27,0.25);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:"Courier New",monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--evidence);
+    margin:0 0 6px;
+  }
+  h1{
+    font-size:26px;
+    line-height:1.15;
+    margin:0 0 4px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .sub{
+    font-size:14px;
+    color:var(--ink-dim);
+    margin:0 0 28px;
+    line-height:1.5;
+  }
+  label{
+    display:block;
+    font-family:"Courier New",monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-bottom:8px;
+  }
+  input[type="email"]{
+    width:100%;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:16px;
+    padding:12px 14px;
+    outline:none;
+    transition:border-color 0.15s ease;
+  }
+  input[type="email"]:focus{ border-color:var(--evidence); }
+  button{
+    width:100%;
+    margin-top:18px;
+    background:var(--evidence);
+    color:#fbf6ee;
+    border:none;
+    font-family:"Courier New",monospace;
+    font-size:13px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:14px;
+    cursor:pointer;
+    transition:background 0.15s ease;
+  }
+  button:hover:not(:disabled){ background:#c9531f; }
+  button:disabled{ background:var(--evidence-dim); cursor:not-allowed; }
+
+  .status{
+    margin-top:18px;
+    font-size:13px;
+    line-height:1.5;
+    padding:12px 14px;
+    border-left:2px solid var(--rule);
+    display:none;
+  }
+  .status.show{ display:block; }
+  .status.ok{ border-color:var(--ok); color:var(--ok); }
+  .status.err{ border-color:var(--evidence); color:#e6a488; }
+  .status.pending{ border-color:var(--ink-dim); color:var(--ink-dim); }
+
+  /* Signed-in panel */
+  .identity{ display:none; }
+  .identity.show{ display:block; }
+  .identity .field{ margin-bottom:16px; }
+  .identity .field-label{
+    font-family:"Courier New",monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-bottom:4px;
+  }
+  .identity .field-value{
+    font-family:"Courier New",monospace;
+    font-size:14px;
+    color:var(--ok);
+    word-break:break-all;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    padding:10px 12px;
+  }
+  .stamp{
+    display:inline-block;
+    font-family:"Courier New",monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ok);
+    border:1px solid var(--ok);
+    padding:4px 10px;
+    margin-bottom:18px;
+  }
+
+  .foot{
+    margin-top:26px;
+    padding-top:18px;
+    border-top:1px solid var(--rule);
+    font-size:11px;
+    color:var(--ink-dim);
+    line-height:1.6;
+  }
+  .foot code{
+    font-family:"Courier New",monospace;
+    color:var(--ink);
+    background:var(--paper);
+    padding:1px 4px;
+    word-break:break-all;
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+
+    <!-- Sign-in request form -->
+    <div id="request-view">
+      <p class="eyebrow">Case File — Access Request</p>
+      <h1>Cold Case Content OS</h1>
+      <p class="sub">Sign in with a magic link. No password — enter your email and we'll send a secure link to your inbox.</p>
+
+      <form id="signin-form">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+        <button type="submit" id="submit-btn">Send magic link</button>
+      </form>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Authenticated view -->
+    <div id="identity-view" class="identity">
+      <div class="stamp">Access granted</div>
+      <h1>You're signed in</h1>
+      <p class="sub">This session was created directly by Supabase Auth. No workspace membership has been attached yet.</p>
+
+      <div class="field">
+        <div class="field-label">Email</div>
+        <div class="field-value" id="user-email">—</div>
+      </div>
+      <div class="field">
+        <div class="field-label">User UUID</div>
+        <div class="field-value" id="user-id">—</div>
+      </div>
+
+      <button type="button" id="signout-btn">Sign out</button>
+    </div>
+
+    <div class="foot">
+      This page talks directly to Supabase Auth using this project's public
+      <code>anon</code> key — the same key any client-side Supabase app uses.
+      It holds no service-role credential and touches no application data.
+      <br /><br />
+      Page URL (for Auth &rarr; Redirect URL allow-list): <code id="self-url">—</code>
+    </div>
+
+  </div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  const SUPABASE_URL = "https://spcuirhngokmqbzzogxp.supabase.co";
+  // Public anon key — safe for browser use, enforced by Postgres RLS server-side.
+  const SUPABASE_ANON_KEY = "sb_publishable_crq6m0CfLYENcbztOMzYKg_nMaa7xNz";
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const requestView = document.getElementById("request-view");
+  const identityView = document.getElementById("identity-view");
+  const form = document.getElementById("signin-form");
+  const emailInput = document.getElementById("email");
+  const submitBtn = document.getElementById("submit-btn");
+  const statusEl = document.getElementById("status");
+  const userEmailEl = document.getElementById("user-email");
+  const userIdEl = document.getElementById("user-id");
+  const signoutBtn = document.getElementById("signout-btn");
+  const selfUrlEl = document.getElementById("self-url");
+
+  // Show this exact page URL so it's easy to copy into the Redirect URL allow-list.
+  selfUrlEl.textContent = window.location.origin + window.location.pathname;
+
+  function setStatus(kind, message) {
+    statusEl.className = "status show " + kind;
+    statusEl.textContent = message;
+  }
+
+  function showSignedIn(user) {
+    requestView.style.display = "none";
+    identityView.classList.add("show");
+    userEmailEl.textContent = user.email ?? "(no email on session)";
+    userIdEl.textContent = user.id;
+  }
+
+  function showSignedOut() {
+    identityView.classList.remove("show");
+    requestView.style.display = "block";
+  }
+
+  // Check for an existing/just-returned session on load (handles the magic-link redirect).
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session?.user) showSignedIn(data.session.user);
+  });
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session?.user) {
+      showSignedIn(session.user);
+    } else if (event === "SIGNED_OUT") {
+      showSignedOut();
+    }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    if (!email) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    setStatus("pending", "Requesting magic link…");
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true,
+        // Return to this exact page after the link is clicked.
+        emailRedirectTo: window.location.origin + window.location.pathname,
+      },
+    });
+
+    if (error) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send magic link";
+      setStatus("err", "Error: " + error.message);
+      return;
+    }
+
+    submitBtn.textContent = "Link sent";
+    setStatus("ok", "Check " + email + " for a sign-in link. It expires shortly, so use it soon.");
+  });
+
+  signoutBtn.addEventListener("click", async () => {
+    await supabase.auth.signOut();
+  });
+</script>
+
+</body>
+</html>
